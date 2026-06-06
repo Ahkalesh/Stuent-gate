@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام حجز المدرجات</title>
+    
+    <!-- استدعاء مكتبات Firebase (فقط App + Firestore) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('style.css');
+    </style>
+</head>
+<body>
+
+    <!-- 1. شاشة تسجيل الدخول -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-box">
+            <i class="fas fa-university" style="font-size: 3rem; color: var(--primary); margin-bottom: 20px;"></i>
+            <h2>نظام تسجيل الزوار الجامعي</h2>
+            <p>يرجى تسجيل الدخول للمتابعة</p>
+
+            <!-- نموذج الدخول -->
+            <div id="loginForm">
+                <div class="input-group">
+                    <label>اسم المستخدم</label>
+                    <input type="text" id="username" placeholder="username">
+                </div>
+                <div class="input-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="password" placeholder="password">
+                </div>
+                <button onclick="login()" class="btn-login">دخول</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. واجهة لوحة التحكم (مخفية) -->
+    <div id="dashboardScreen" class="dashboard-container">
+        <header>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <i class="fas fa-university"></i> <h1 style="font-size:1.2rem;">نظام تسجيل الزوار</h1>
+            </div>
+            <div class="user-info">
+                <span id="displayUserName"><i class="fas fa-user"></i> زائر</span>
+                <button onclick="logout()" class="btn btn-logout" style="margin-right:10px; padding: 5px 15px; font-size:0.8rem;">خروج</button>
+            </div>
+        </header>
+
+        <div class="main-layout">
+            <!-- القائمة الجانبية (نموذج الحجز) -->
+            <aside>
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-plus-circle"></i> تسجيل زائر</h3>
+                    </div>
+                    <form id="visitorForm">
+                        <div class="form-group"><label>الكلية:</label>
+                            <select id="college" class="form-control" required>
+                                <option value="">-- اختر --</option>
+                                <option value="info">كلية هندسة معلوماتية</option>
+                                <option value="civil">كلية هندسة مدنية</option>
+                                <option value="arch">كلية هندسة عمارة</option>
+                                <option value="management">كلية ادارة اعمال</option>
+                                <option value="arts">كلية الفنون</option>
+                                <option value="dentistry">كلية طب اسنان</option>
+                                <option value="pharmacy">كلية الصيدلة</option>
+                                <option value="law">كلية الحقوق</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>اسم الطالب:</label><input type="text" id="studentName" class="form-control" required></div>
+                        <div class="form-group"><label>الرقم الجامعي:</label><input type="text" id="universityNumber" class="form-control" required></div>
+                        <div class="form-group"><label>عدد الزوار:</label><input type="number" id="numVisitors" class="form-control" min="1" required></div>
+                        <div class="form-group"><label>تاريخ الزيارة:</label><input type="date" id="visitDate" class="form-control" required></div>
+                        <div class="form-group"><label>أسماء الزوار:</label><textarea id="visitorNames" class="form-control" placeholder="أدخل اسم كل زائر في سطر جديد\nمثال:\nأحمد\nمحمد\nسارة" required></textarea>
+                            <small style="display:block; margin-top:5px; color:#555;">أدخل كل اسم زائر في سطر منفصل لتسهيل العرض والقراءة.</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary">إرسال الطلب</button>
+                    </form>
+                </div>
+                
+                <!-- لوحة المدير فقط (تظهر فقط للمدير) -->
+                <div id="adminUserPanel" class="card hidden">
+                    <div class="card-header">
+                        <h3><i class="fas fa-users"></i> إدارة الحسابات</h3>
+                    </div>
+                    <button onclick="showAddUserModal()" class="btn btn-primary">إضافة حساب جديد</button>
+                    <div class="table" style="margin-top:20px;">
+                        <table id="usersTable">
+                            <thead><tr><th>الاسم</th><th>الدور</th><th>الكلية</th><th>تحكم</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- المحتوى الرئيسي -->
+            <main>
+                <!-- جدول الحجوزات (يظهر الجميع) -->
+                <div class="card" id="visitorTableCard">
+                    <div class="card-header">
+                        <h3><i class="fas fa-list"></i> طلبات تسجيل الزوار</h3>
+                    </div>
+                    <div id="gatekeeperFilter" class="card" style="display:none; padding:15px; margin:10px 0; gap:10px; align-items:center; flex-wrap:wrap;">
+                        <label style="margin:0; font-weight:600;">تحديد تاريخ:</label>
+                        <input type="date" id="filterDate" class="form-control" style="max-width:220px;" />
+                        <button type="button" onclick="clearFilterDate()" class="btn btn-secondary" style="padding:8px 14px;">مسح الفلتر</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table id="visitorTable">
+                            <thead><tr><th>الطالب</th><th>الرقم الجامعي</th><th>عدد الزوار</th><th>تاريخ الزيارة</th><th>اليوم</th><th>أسماء الزوار</th><th>الحالة</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                        <div id="visitorEmptyState" style="text-align:center; padding:20px; color:#999;">لا توجد طلبات</div>
+                    </div>
+                </div>
+
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="addUserModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); align-items:center; justify-content:center; z-index:2000;">
+        <div style="background:white; padding:30px; border-radius:10px; width:90%; max-width:400px; text-align:center;">
+            <h3>إضافة حساب جديد</h3>
+            <div class="form-group"><label>الدور:</label>
+                <select id="userRole" class="form-control">
+                    <option value="college">كلية</option>
+                    <option value="gatekeeper">بواب</option>
+                </select>
+            </div>
+            <div class="form-group" id="collegeField" style="display:none;"><label>الكلية:</label>
+                <select id="userCollege" class="form-control">
+                    <option value="">-- اختر --</option>
+                    <option value="info">كلية هندسة معلوماتية</option>
+                    <option value="civil">كلية هندسة مدنية</option>
+                    <option value="arch">كلية هندسة عمارة</option>
+                    <option value="management">كلية ادارة اعمال</option>
+                    <option value="arts">كلية الفنون</option>
+                    <option value="dentistry">كلية طب اسنان</option>
+                    <option value="pharmacy">كلية الصيدلة</option>
+                    <option value="law">كلية الحقوق</option>
+                </select>
+            </div>
+            <div class="form-group"><label>اسم المستخدم:</label><input type="text" id="userUsername" class="form-control"></div>
+            <div class="form-group"><label>كلمة المرور:</label><input type="password" id="userPassword" class="form-control"></div>
+            <div class="form-group"><label>الاسم:</label><input type="text" id="userName" class="form-control"></div>
+            <button onclick="addUser()" class="btn btn-primary">إضافة</button>
+            <button onclick="document.getElementById('addUserModal').style.display='none'" class="btn" style="background:#eee;">إلغاء</button>
+        </div>
+    </div>
+
+    <div id="editModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); align-items:center; justify-content:center; z-index:2000;">
+        <div style="background:white; padding:30px; border-radius:10px; width:90%; max-width:400px; text-align:center;">
+            <h3>تعديل المدرج</h3>
+            <select id="newHallSelect" style="width:100%; padding:10px; margin:20px 0;"></select>
+            <button onclick="saveEdit()" class="btn btn-primary">حفظ</button>
+            <button onclick="document.getElementById('editModal').style.display='none'" class="btn" style="background:#eee;">إلغاء</button>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+ <script src="script.js"></script>
+
+</body>
+</html>

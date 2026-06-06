@@ -1,0 +1,121 @@
+ :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --danger: #c0392b;
+            --warning: #f39c12;
+            --bg: #f4f7f6;
+            --radius: 10px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Tajawal', sans-serif; background: var(--bg); min-height: 100vh; color: #333; }
+
+        /* --- Login Page Styles --- */
+        .login-container {
+            display: flex; justify-content: center; align-items: center; min-height: 100vh;
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%); padding: 20px;
+        }
+
+        .login-box {
+            background: white; width: 100%; max-width: 400px; padding: 40px; border-radius: var(--radius);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2); text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .login-box h2 { margin-bottom: 10px; color: var(--primary); }
+        .login-box p { color: #777; margin-bottom: 30px; }
+
+        .role-switcher {
+            display: flex; margin-bottom: 30px; background: #f0f0f0; padding: 5px; border-radius: 30px;
+        }
+        .role-btn {
+            flex: 1; padding: 10px; border: none; background: none; cursor: pointer; border-radius: 25px;
+            font-family: inherit; font-weight: bold; transition: 0.3s;
+        }
+        .role-btn.active { background: var(--primary); color: white; box-shadow: 0 5px 10px rgba(0,0,0,0.1); }
+
+        .input-group { margin-bottom: 15px; text-align: right; }
+        .input-group label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 0.9rem; }
+        .input-group input {
+            width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: var(--radius);
+            font-family: inherit; transition: 0.3s;
+        }
+        .input-group input:focus { border-color: var(--secondary); outline: none; }
+
+        .btn-login {
+            width: 100%; padding: 12px; border: none; border-radius: var(--radius); background: var(--secondary);
+            color: white; font-size: 1rem; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 10px;
+        }
+        .btn-login:hover { background: #2980b9; }
+
+        /* --- Dashboard Styles --- */
+        .dashboard-container { display: none; padding-bottom: 50px; }
+        .hidden { display: none !important; }
+        
+        header {
+            background: var(--primary); color: white; padding: 1rem 2rem; display: flex; 
+            justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .user-info span { background: rgba(255,255,255,0.1); padding: 5px 15px; border-radius: 20px; font-size: 0.9rem; }
+        
+        .main-layout { max-width: 1100px; margin: 20px auto; padding: 0 15px; display: grid; grid-template-columns: 1fr; gap: 20px; }
+        @media(min-width: 768px) { .main-layout { grid-template-columns: 350px 1fr; } }
+
+        .card { background: white; padding: 25px; border-radius: var(--radius); box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .card-header { border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .card-header h3 { color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        body.role-gatekeeper .main-layout, body.role-college .main-layout { grid-template-columns: 1fr !important; }
+        body.role-gatekeeper aside { display: none; }
+        body.role-college main { display: none; }
+        body.role-gatekeeper .dashboard-container,
+        body.role-college .dashboard-container { padding-bottom: 30px; }
+        body.role-gatekeeper .card,
+        body.role-college .card { max-width: 100%; }
+        aside { min-width: 0; }
+
+        /* Buttons */
+        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-family: inherit; font-weight: bold; transition: 0.3s; display: inline-flex; align-items: center; gap: 5px; }
+        .btn-logout { background: var(--danger); color: white; }
+        .btn-primary { background: var(--secondary); color: white; width: 100%; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn:hover { opacity: 0.9; }
+
+        /* Forms */
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-control { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-family: inherit; transition: 0.3s; }
+        .form-control:focus { border-color: var(--secondary); outline: none; }
+        .form-control textarea { resize: vertical; min-height: 80px; }
+
+        /* Tables & Lists */
+        .table-responsive { overflow-x: auto; width: 100%; }
+        .table { overflow-x: auto; width: 100%; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: right; border-bottom: 1px solid #eee; }
+        th { background: #f8f9fa; color: var(--primary); }
+        
+        .status-badge { padding: 5px 10px; border-radius: 15px; font-size: 0.8rem; font-weight: bold; display: inline-block; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-approved { background: #d4edda; color: #155724; }
+        .status-rejected { background: #f8d7da; color: #721c24; }
+
+        .toast {
+            position: fixed; bottom: 20px; left: 20px; background: white; padding: 15px 20px;
+            border-radius: 5px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); border-right: 5px solid var(--primary);
+            display: flex; align-items: center; gap: 10px; z-index: 9999; animation: slideIn 0.3s;
+        }
+        @keyframes slideIn { from { transform: translateX(-100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Modals */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5);
+            display: flex; justify-content: center; align-items: center; z-index: 1000;
+        }
+        .modal-content {
+            background: white; padding: 30px; border-radius: var(--radius); width: 90%; max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3); animation: fadeIn 0.3s;
+        }
+    
